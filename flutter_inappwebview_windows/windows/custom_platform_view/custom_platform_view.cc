@@ -1,3 +1,4 @@
+#include "../utils/engine_shutdown.h"
 #include "../utils/log.h"
 #include "custom_platform_view.h"
 
@@ -188,6 +189,10 @@ namespace flutter_inappwebview_plugin
 
   void CustomPlatformView::UnregisterMethodCallHandler() const
   {
+    // See engine_shutdown.h: no unregister calls once the engine is going away.
+    if (IsEngineShuttingDown()) {
+      return;
+    }
     if (method_channel_) {
       method_channel_->SetMethodCallHandler(nullptr);
       if (view && view->channelDelegate) {
@@ -202,7 +207,7 @@ namespace flutter_inappwebview_plugin
     // Channels hold raw handlers: MethodChannel's destructor does not unregister,
     // so a later message for this texture id would call into freed memory.
     UnregisterMethodCallHandler();
-    if (event_channel_) {
+    if (event_channel_ && !IsEngineShuttingDown()) {
       event_channel_->SetStreamHandler(nullptr);
     }
     if (view) {

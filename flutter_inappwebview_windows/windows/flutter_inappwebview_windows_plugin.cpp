@@ -7,6 +7,7 @@
 #include "in_app_browser/in_app_browser_manager.h"
 #include "in_app_webview/in_app_webview_manager.h"
 #include "platform_util.h"
+#include "utils/engine_shutdown.h"
 #include "webview_environment/webview_environment_manager.h"
 
 
@@ -29,6 +30,7 @@ namespace flutter_inappwebview_plugin
   FlutterInappwebviewWindowsPlugin::FlutterInappwebviewWindowsPlugin(flutter::PluginRegistrarWindows* registrar)
     : registrar(registrar)
   {
+    g_engine_shutting_down.store(false);
     webViewEnvironmentManager = std::make_unique<WebViewEnvironmentManager>(this);
     inAppWebViewManager = std::make_unique<InAppWebViewManager>(this);
     inAppBrowserManager = std::make_unique<InAppBrowserManager>(this);
@@ -45,6 +47,10 @@ namespace flutter_inappwebview_plugin
 
   FlutterInappwebviewWindowsPlugin::~FlutterInappwebviewWindowsPlugin()
   {
+    // The registrar is destroyed during engine shutdown, after the messenger
+    // has lost its engine. Set this first so the webview destructors below
+    // skip their unregister calls instead of crashing.
+    g_engine_shutting_down.store(true);
     if (registrar) {
       registrar->UnregisterTopLevelWindowProcDelegate(window_proc_id);
     }

@@ -43,6 +43,7 @@ list(APPEND PLUGIN_SOURCES
   "flutter_inappwebview_windows_plugin.h"
   "utils/log.h"
   "utils/defer.h"
+  "utils/engine_shutdown.h"
   "utils/timer.h"
   "utils/strconv.h"
   "utils/map.h"

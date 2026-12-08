@@ -1,6 +1,7 @@
 #include <flutter/method_channel.h>
 #include <flutter/standard_method_codec.h>
 
+#include "../utils/engine_shutdown.h"
 #include "../utils/util.h"
 #include "channel_delegate.h"
 
@@ -26,6 +27,11 @@ namespace flutter_inappwebview_plugin
 
   void ChannelDelegate::UnregisterMethodCallHandler() const
   {
+    // During engine shutdown the messenger has no engine left: unregistering
+    // would crash, and no message can arrive any more.
+    if (IsEngineShuttingDown()) {
+      return;
+    }
     if (channel) {
       channel->SetMethodCallHandler(nullptr);
     }
