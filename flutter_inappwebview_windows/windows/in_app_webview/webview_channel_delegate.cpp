@@ -34,9 +34,12 @@ namespace flutter_inappwebview_plugin
 
   WebViewChannelDelegate::CallJsHandlerCallback::CallJsHandlerCallback()
   {
+    // A Dart reply of null (e.g. JS called a handler name that is not
+    // registered) arrives as a null pointer. Return nullopt so callers never
+    // dereference it; the JS promise then resolves with null.
     decodeResult = [](const flutter::EncodableValue* value)
       {
-        return value;
+        return value == nullptr ? std::optional<const flutter::EncodableValue*>{} : std::optional<const flutter::EncodableValue*>{ value };
       };
   }
 
