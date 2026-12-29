@@ -46,6 +46,7 @@ import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebBackForwardList;
@@ -2188,8 +2189,18 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
     }
     setWebChromeClient(new WebChromeClient());
     setWebViewClient(new WebViewClient() {
+      @Override
       public void onPageFinished(WebView view, String url) {
         destroy();
+      }
+
+      // Without this, a renderer that dies before "about:blank" has loaded
+      // makes Android end the whole app.
+      @RequiresApi(api = Build.VERSION_CODES.O)
+      @Override
+      public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+        destroy();
+        return true;
       }
     });
     interceptOnlyAsyncAjaxRequestsPluginScript = null;
