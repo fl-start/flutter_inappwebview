@@ -71,6 +71,17 @@ namespace flutter_inappwebview_plugin
   {
     std::optional<LRESULT> result = std::nullopt;
 
+    if (inAppWebViewManager) {
+      // Minimizing drops the focus before WM_ACTIVATE, so read it at the
+      // command.
+      if ((message == WM_ACTIVATE && LOWORD(wParam) == WA_INACTIVE) ||
+        (message == WM_SYSCOMMAND && (wParam & 0xFFF0) == SC_MINIMIZE)) {
+        inAppWebViewManager->rememberFocus();
+      }
+      else if (message == WM_ACTIVATE) {
+        inAppWebViewManager->restoreFocus();
+      }
+    }
     if (platformUtil) {
       result = platformUtil->HandleWindowProc(hWnd, message, wParam, lParam);
     }

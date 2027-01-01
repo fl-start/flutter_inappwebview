@@ -51,7 +51,14 @@ namespace flutter_inappwebview_plugin
 
     void createInAppWebView(const flutter::EncodableMap* arguments, std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
     void disposeKeepAlive(const std::string& keepAliveId);
+    // Called when the app window is deactivated and activated: gives the keyboard
+    // back to the webview that had it. Without this the Flutter view gets it.
+    void rememberFocus();
+    void restoreFocus();
   private:
+    // Composition host of the webview that had the keyboard at the last
+    // deactivation, or nullptr.
+    HWND focusedHost_ = nullptr;
     // Process-lifetime objects, deliberately never freed. A static destructor
     // runs from DLL_PROCESS_DETACH after ExitProcess has killed the GPU
     // driver's threads; releasing the D3D11 device there can wait forever on

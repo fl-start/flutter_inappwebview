@@ -1,5 +1,9 @@
 ## 0.7.0-beta.3
 
+- Windows: a webview that had the keyboard gets it back after the user switches
+  programs or minimizes and restores the app. The webview's hidden host window is
+  now a child of the Flutter view, so the title bar stays active while typing in
+  a webview and a click on it no longer takes the keyboard away.
 - Windows: call `ICoreWebView2Controller::MoveFocus` on mouse-down and expose
   `requestFocus` / `clearFocus` so composition-hosted WebView2 receives keyboard
   input on the first click (TipTap / contenteditable no longer need a second

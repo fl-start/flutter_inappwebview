@@ -252,6 +252,9 @@ namespace flutter_inappwebview_plugin
     }
 
     static bool isSslError(const COREWEBVIEW2_WEB_ERROR_STATUS& webErrorStatus);
+
+    // Posted to the composition host to give its webview the keyboard back.
+    static constexpr UINT kRestoreFocusMessage = WM_APP + 0x52;
   private:
     // custom_platform_view
     static constexpr UINT kApplyGeometryMessage = WM_APP + 0x51;
