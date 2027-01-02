@@ -445,6 +445,10 @@ class _CustomPlatformViewState extends State<CustomPlatformView>
                     );
                     return;
                   }
+                  // Native presses at the last hover position. When the mouse
+                  // comes back into the window Flutter reports it as added, not
+                  // as a hover, so that position can be the previous click.
+                  _controller._setCursorPos(ev.localPosition);
                   final button = _getButton(ev.buttons);
                   _downButtons[ev.pointer] = button;
                   _controller._setPointerButtonState(
