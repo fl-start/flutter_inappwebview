@@ -123,7 +123,10 @@ namespace flutter_inappwebview_plugin
     RECT bounds;
     GetClientRect(plugin->registrar->GetView()->GetNativeWindow(), &bounds);
 
-    auto hwnd = CreateWindowEx(0, windowClass_.lpszClassName, L"", 0, 0,
+    // A child, never shown: as a top-level window it became the active window
+    // whenever the webview had the keyboard, so the app's title bar looked
+    // inactive and a click on it took the keyboard away from the webview.
+    auto hwnd = CreateWindowEx(0, windowClass_.lpszClassName, L"", WS_CHILD, 0,
       0, bounds.right - bounds.left, bounds.bottom - bounds.top,
       plugin->registrar->GetView()->GetNativeWindow(),
       nullptr,
@@ -232,6 +235,33 @@ namespace flutter_inappwebview_plugin
         platformView->UnregisterMethodCallHandler();
       }
       keepAliveWebViews.erase(keepAliveId);
+    }
+  }
+
+  void InAppWebViewManager::rememberFocus()
+  {
+    HWND window = GetFocus();
+    if (!window) {
+      // A minimize already dropped the focus; keep what was read before it.
+      return;
+    }
+    wchar_t className[64] = {};
+    while (window && !(GetClassName(window, className, ARRAYSIZE(className)) &&
+      wcscmp(className, CustomPlatformView::CLASS_NAME) == 0)) {
+      window = GetAncestor(window, GA_PARENT);
+    }
+    focusedHost_ = window;
+  }
+
+  void InAppWebViewManager::restoreFocus()
+  {
+    // Kept until the next rememberFocus: restoring a minimized window sends
+    // WM_ACTIVATE twice, and the runner takes the focus each time.
+    if (focusedHost_ && IsWindow(focusedHost_)) {
+      // Posted: the runner's WM_ACTIVATE handler runs after this and focuses
+      // the Flutter view. Posted messages still run before the mouse click
+      // that activated the app, so clicking a Flutter field keeps working.
+      PostMessage(focusedHost_, InAppWebView::kRestoreFocusMessage, 0, 0);
     }
   }
 
